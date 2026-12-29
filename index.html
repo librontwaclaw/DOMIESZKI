@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorium Półprzewodników</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131b33;
+    --panel-2: #192444;
+    --border: #28365e;
+    --text: #e8eefc;
+    --muted: #93a4cc;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --good: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #172347, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: 1.25rem; }
+  header p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .score-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel-2);
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card:last-child { margin-bottom: 0; }
+  .card h2 {
+    font-size: 0.94rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin: 9px 0 4px;
+  }
+  .label-row strong { color: var(--text); }
+  select, input[type="range"] { width: 100%; accent-color: var(--accent); }
+  select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.86rem;
+  }
+  .doping-box {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+  .doping-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .doping-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #bae6fd;
+  }
+  .doping-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+    white-space: nowrap;
+  }
+  .doping-note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 7px;
+    line-height: 1.35;
+  }
+  .btn-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chart-tabs {
+    display: flex;
+    gap: 6px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn {
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-full { width: 100%; margin-top: 12px; }
+  .btn-good { background: #16a34a; }
+  .btn-muted { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+  .canvas-wrap {
+    background: #070b16;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  canvas.bands { display: block; width: 100%; height: 290px; }
+  canvas.chart { display: block; width: 100%; height: 250px; }
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    min-height: 18px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .readouts { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .metric .m-label { font-size: 0.7rem; color: var(--muted); }
+  .metric .m-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+  .badge {
+    font-size: 0.74rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .badge.semi { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+  .badge.metal { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .badge.insul { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .led-spectrum-box {
+    margin-top: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .led-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .led-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .led-bulb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid #475569;
+    flex-shrink: 0;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .spec-badge {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .spectrum-bar {
+    position: relative;
+    height: 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg,
+      #3b0712 0%, #7f1d1d 16%,
+      #ef4444 24%, #f97316 34%, #eab308 44%,
+      #22c55e 56%, #06b6d4 66%, #3b82f6 76%, #7c3aed 86%,
+      #1e1b4b 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+    margin: 12px 0 6px;
+  }
+  .spectrum-marker {
+    position: absolute;
+    top: -5px;
+    width: 4px;
+    height: 28px;
+    background: #ffffff;
+    border-radius: 2px;
+    box-shadow: 0 0 8px #ffffff;
+    transform: translateX(-50%);
+    left: 50%;
+    transition: left 0.15s ease-out;
+  }
+  .spectrum-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .log-bar {
+    margin-top: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 0.83rem;
+  }
+  .table-wrap {
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--panel-2); color: var(--muted); position: sticky; top: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🧪 Laboratorium Półprzewodników</h1>
+    <p>Połączenie inżynierii przerwy energetycznej (stop + domieszkowanie śladowe) z multimetrem, tabelą i wykresem.</p>
+  </div>
+  <div class="score-box">
+    <span>Zapisane pomiary: <span id="rowCount">0</span></span>
+  </div>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>Kocioł</h2>
+
+    <div class="label-row"><span>Składnik A (baza)</span></div>
+    <select id="matA">
+      <option value="Si" selected>Si — Krzem (1,11 eV)</option>
+      <option value="Ge">Ge — German (0,67 eV)</option>
+      <option value="C">C — Diament (5,50 eV)</option>
+      <option value="GaAs">GaAs — Arsenek galu (1,42 eV)</option>
+      <option value="GaN">GaN — Azotek galu (3,40 eV)</option>
+      <option value="Al">Al — Glin / metal (0,00 eV)</option>
+    </select>
+
+    <div class="label-row"><span>Składnik B (domieszka stopowa)</span></div>
+    <select id="matB">
+      <option value="Si">Si — Krzem (1,11 eV)</option>
+      <option value="Ge" selected>Ge — German (0,67 eV)</option>
+      <option value="C">C — Diament (5,50 eV)</option>
+      <option value="GaAs">GaAs — Arsenek galu (1,42 eV)</option>
+      <option value="GaN">GaN — Azotek galu (3,40 eV)</option>
+      <option value="Al">Al — Glin / metal (0,00 eV)</option>
+    </select>
+
+    <div class="label-row"><span>Proporcja stopu (udział B)</span><strong id="blendTxt">0.0% B</strong></div>
+    <input type="range" id="blend" min="0" max="100" value="0" step="0.1">
+
+    <div class="doping-box">
+      <div class="doping-header">
+        <span class="doping-title">Domieszkowanie śladowe</span>
+        <span class="doping-tag" id="dopingTag">OSOBNY SLOT · ~ppm</span>
+      </div>
+      <div class="btn-group" id="dopingGroup">
+        <button class="chip active" data-dop="none">Brak</button>
+        <button class="chip" data-dop="n">P (typ n)</button>
+        <button class="chip" data-dop="p">Al (typ p)</button>
+      </div>
+      <div class="doping-note" id="dopingNote">
+        Brak domieszek: kryształ samoistny. Domieszka nie zmienia składu stopu, tylko dodaje nośniki.
+      </div>
+    </div>
+
+    <div class="label-row"><span>Temperatura T</span><strong id="tempTxt">300 K</strong></div>
+    <input type="range" id="temp" min="100" max="600" value="300" step="10">
+
+    <div class="label-row"><span>Napięcie U</span><strong id="voltTxt">1.5 V</strong></div>
+    <input type="range" id="volt" min="0" max="5" value="1.5" step="0.1">
+
+    <button class="btn btn-good btn-full" id="recordBtn">➕ Zapisz pomiar</button>
+    <div class="btn-row">
+      <button class="btn btn-muted" id="copyBtn">📋 Kopiuj TSV</button>
+      <button class="btn btn-muted" id="clearTableBtn">🗑️ Wyczyść tabelę</button>
+    </div>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2>
+        <span>Pasma energetyczne</span>
+        <span class="badge semi" id="typeBadge">Półprzewodnik</span>
+      </h2>
+      <div class="canvas-wrap">
+        <canvas id="bandCanvas" class="bands" width="720" height="290"></canvas>
+      </div>
+
+      <div class="led-spectrum-box">
+        <div class="led-top">
+          <div class="led-info">
+            <div class="led-bulb" id="ledBulb"></div>
+            <div>
+              <div style="font-size:0.88rem; font-weight:700;" id="ledTitle">Emisja LED: Podczerwień (IR)</div>
+              <div style="font-size:0.78rem; color:var(--muted);" id="ledDesc">Model dydaktyczny zależności E_g ↔ λ.</div>
+            </div>
+          </div>
+          <span class="spec-badge" id="specReadout">λ ≈ 1117 nm (IR)</span>
+        </div>
+        <div class="spectrum-bar">
+          <div class="spectrum-marker" id="specMarker"></div>
+        </div>
+        <div class="spectrum-scale">
+          <span>IR (&gt;750 nm)</span>
+          <span>700</span>
+          <span>600</span>
+          <span>500</span>
+          <span>400 nm</span>
+          <span>UV</span>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="metric"><div class="m-label">E<sub>g</sub></div><div class="m-val" id="egVal">1.11 eV</div></div>
+        <div class="metric"><div class="m-label">λ</div><div class="m-val" id="lamVal">1117 nm</div></div>
+        <div class="metric"><div class="m-label">U</div><div class="m-val" id="uVal">1.5 V</div></div>
+        <div class="metric"><div class="m-label">I</div><div class="m-val" id="iVal">0.0 mA</div></div>
+        <div class="metric"><div class="m-label">R = U/I</div><div class="m-val" id="rVal">—</div></div>
+      </div>
+
+      <div class="log-bar" id="logBar">Zmieniaj skład lub warunki i zapisuj punkty pomiarowe do wykresu.</div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>Wykres i Tabela</span>
+        <div class="chart-tabs" id="chartTabs">
+          <button class="chip active" data-mode="iu">I(U)</button>
+          <button class="chip" data-mode="it">I(T)</button>
+          <button class="chip" data-mode="rt">R(T)</button>
+          <button class="chip active" id="zoomBtn" title="Przełącz między dopasowaniem osi do danych a pełnym zakresem">🔍 Auto-skala</button>
+        </div>
+      </h2>
+      <div class="canvas-wrap">
+        <canvas id="chartCanvas" class="chart" width="720" height="250"></canvas>
+      </div>
+      <div class="legend-bar" id="chartLegend"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Skład</th><th>Domieszka (śladowa)</th><th>T [K]</th><th>E<sub>g</sub> [eV]</th><th>U [V]</th><th>I [mA]</th><th>R [kΩ]</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  
+</div>
+<center>&copy; Wacław Libront * Bobowa 2026</center>
+<script>
+const MATS = {
+  Si:   { name: 'Si',   eg: 1.11, isMetal: false },
+  Ge:   { name: 'Ge',   eg: 0.67, isMetal: false },
+  C:    { name: 'C',    eg: 5.50, isMetal: false },
+  GaAs: { name: 'GaAs', eg: 1.42, isMetal: false },
+  GaN:  { name: 'GaN',  eg: 3.40, isMetal: false },
+  Al:   { name: 'Al',   eg: 0.00, isMetal: true }
+};
+
+const SERIES_COLORS = ['#38bdf8', '#f59e0b', '#22c55e', '#fb7185', '#a78bfa', '#f97316', '#2dd4bf'];
+
+const state = {
+  matA: 'Si', matB: 'Ge', blend: 0, doping: 'none',
+  temp: 300, volt: 1.5, eg: 1.11, type: 'semi', current: 0,
+  chartMode: 'iu',
+  autoScale: true,
+  rows: []
+};
+
+const els = {
+  matA: document.getElementById('matA'), matB: document.getElementById('matB'),
+  blend: document.getElementById('blend'), blendTxt: document.getElementById('blendTxt'),
+  temp: document.getElementById('temp'), tempTxt: document.getElementById('tempTxt'),
+  volt: document.getElementById('volt'), voltTxt: document.getElementById('voltTxt'),
+  dopingGroup: document.getElementById('dopingGroup'),
+  dopingTag: document.getElementById('dopingTag'),
+  dopingNote: document.getElementById('dopingNote'),
+  typeBadge: document.getElementById('typeBadge'),
+  egVal: document.getElementById('egVal'), lamVal: document.getElementById('lamVal'),
+  uVal: document.getElementById('uVal'), iVal: document.getElementById('iVal'), rVal: document.getElementById('rVal'),
+  ledBulb: document.getElementById('ledBulb'), ledTitle: document.getElementById('ledTitle'), ledDesc: document.getElementById('ledDesc'),
+  logBar: document.getElementById('logBar'), rowCount: document.getElementById('rowCount'),
+  tableBody: document.getElementById('tableBody'),
+  bandCanvas: document.getElementById('bandCanvas'), chartCanvas: document.getElementById('chartCanvas'),
+  chartTabs: document.getElementById('chartTabs'), chartLegend: document.getElementById('chartLegend'),
+  specMarker: document.getElementById('specMarker'), specReadout: document.getElementById('specReadout')
+};
+
+const bctx = els.bandCanvas.getContext('2d');
+const cctx = els.chartCanvas.getContext('2d');
+const particles = Array.from({ length: 36 }, (_, i) => ({
+  x: 50 + (i * 19) % 600, vx: (Math.random() - 0.5) * 1.6, yOff: Math.random()
+}));
+
+function egToColor(eg) {
+  if (eg <= 0.05) return { css: '#f59e0b', name: 'Metal (brak przerwy)' };
+  const lam = 1240 / eg;
+  if (lam > 750) return { css: '#7f1d1d', name: 'Podczerwień (IR)' };
+  if (lam >= 620) return { css: '#ef4444', name: 'Czerwony' };
+  if (lam >= 590) return { css: '#f97316', name: 'Pomarańczowy' };
+  if (lam >= 570) return { css: '#eab308', name: 'Żółty' };
+  if (lam >= 495) return { css: '#22c55e', name: 'Zielony' };
+  if (lam >= 450) return { css: '#3b82f6', name: 'Niebieski' };
+  if (lam >= 380) return { css: '#7c3aed', name: 'Fioletowy' };
+  return { css: '#64748b', name: 'UV / Izolator' };
+}
+
+function lambdaToPosPct(lam) {
+  if (!lam) return 6;
+  const stops = [
+    [900, 8], [750, 16], [620, 24], [590, 34], [570, 44],
+    [520, 56], [470, 66], [450, 76], [400, 86], [320, 94]
+  ];
+  if (lam >= stops[0][0]) return stops[0][1];
+  if (lam <= stops[stops.length - 1][0]) return stops[stops.length - 1][1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [l1, p1] = stops[i];
+    const [l2, p2] = stops[i + 1];
+    if (lam <= l1 && lam >= l2) {
+      const t = (l1 - lam) / (l1 - l2);
+      return p1 + t * (p2 - p1);
+    }
+  }
+  return 50;
+}
+
+function updateSpectrum(lam, glow) {
+  if (!els.specMarker || !els.specReadout) return;
+  if (!lam) {
+    els.specMarker.style.left = '6%';
+    els.specReadout.textContent = 'brak przerwy (metal)';
+    return;
+  }
+  els.specMarker.style.left = `${lambdaToPosPct(lam).toFixed(1)}%`;
+  const band =
+    lam > 750 ? 'IR' :
+    lam >= 620 ? 'czerwony' :
+    lam >= 590 ? 'pomarańczowy' :
+    lam >= 570 ? 'żółty' :
+    lam >= 495 ? 'zielony' :
+    lam >= 450 ? 'niebieski' :
+    lam >= 380 ? 'fiolet' : 'UV';
+
+  els.specReadout.textContent = `λ ≈ ${lam} nm (${band})${glow ? ' · świeci' : ''}`;
+}
+
+function compLabel() {
+  if (state.blend === 0) return state.matA;
+  if (state.blend === 100) return state.matB;
+  return `${state.matA}${(100 - state.blend).toFixed(1)}/${state.matB}${state.blend.toFixed(1)}`;
+}
+
+function dopingLabel() {
+  if (state.doping === 'n') return 'śladowe P (typ n)';
+  if (state.doping === 'p') return 'śladowe Al (typ p)';
+  return 'brak (samoistny)';
+}
+
+function recalc() {
+  const A = MATS[state.matA], B = MATS[state.matB], x = state.blend / 100;
+  let metalFrac = (A.isMetal ? (1 - x) : 0) + (B.isMetal ? x : 0);
+  if (metalFrac >= 0.45) {
+    state.eg = 0; state.type = 'metal';
+  } else {
+    const bowing = (A.name !== B.name && !A.isMetal && !B.isMetal) ? 0.18 : 0;
+    let eg = (1 - x) * A.eg + x * B.eg - bowing * x * (1 - x);
+    if (metalFrac > 0) eg *= (1 - metalFrac * 1.4);
+    state.eg = Math.max(0, Math.min(5.5, eg));
+    state.type = state.eg <= 0.05 ? 'metal' : state.eg >= 3.9 ? 'insul' : 'semi';
+  }
+
+  if (state.volt === 0) state.current = 0;
+  else if (state.type === 'metal') state.current = (state.volt * 24) / (1 + (state.temp - 100) / 350);
+  else if (state.type === 'insul') state.current = state.volt * 0.002;
+  else {
+    const thermal = Math.exp(-state.eg / (0.045 + state.temp / 950));
+    const dopBoost = state.doping === 'none' ? 1 : (state.doping === 'n' ? 4.2 : 3.4);
+    const thr = Math.max(0.25, state.eg * 0.62 - (state.doping === 'none' ? 0 : 0.25));
+    const drive = state.volt > thr ? (state.volt - thr) * 18 : state.volt * 0.25;
+    state.current = Math.max(0, (thermal * 45 + drive) * dopBoost * 0.55);
+  }
+
+  const lam = state.eg > 0.05 ? Math.round(1240 / state.eg) : null;
+  const glow = state.current > 1.2 && state.type === 'semi';
+
+  els.blendTxt.textContent = `${state.blend.toFixed(1)}% B`;
+  els.tempTxt.textContent = `${state.temp} K`;
+  els.voltTxt.textContent = `${state.volt.toFixed(1)} V`;
+  els.egVal.textContent = `${state.eg.toFixed(2)} eV`;
+  els.lamVal.textContent = lam ? `${lam} nm` : '—';
+  els.uVal.textContent = `${state.volt.toFixed(1)} V`;
+  els.iVal.textContent = `${state.current.toFixed(1)} mA`;
+  els.rVal.textContent = state.current > 0.05 ? `${(state.volt / state.current).toFixed(2)} kΩ` : '∞';
+
+  if (state.doping === 'n') {
+    els.dopingTag.textContent = 'DOMIESZKOWANIE ŚLADOWE · TYP n';
+    els.dopingNote.textContent = 'Fosfor (5 e⁻ wal.) dodaje elektrony w pobliżu pasma przewodzenia.';
+  } else if (state.doping === 'p') {
+    els.dopingTag.textContent = 'DOMIESZKOWANIE ŚLADOWE · TYP p';
+    els.dopingNote.textContent = 'Glin (3 e⁻ wal.) tworzy dziury w pobliżu pasma walencyjnego.';
+  } else {
+    els.dopingTag.textContent = 'OSOBNY SLOT · ~ppm';
+    els.dopingNote.textContent = 'Brak domieszek: kryształ samoistny. Domieszka nie zmienia składu stopu.';
+  }
+
+  els.typeBadge.className = 'badge ' + state.type;
+  els.typeBadge.textContent =
+    state.type === 'metal' ? 'Przewodnik' :
+    state.type === 'insul' ? 'Izolator' :
+    'Półprzewodnik' + (state.doping === 'n' ? ' (typ n)' : state.doping === 'p' ? ' (typ p)' : '');
+
+  const col = egToColor(state.eg);
+  els.ledBulb.style.background = glow ? col.css : '#1e293b';
+  els.ledBulb.style.boxShadow = glow ? `0 0 18px ${col.css}` : 'none';
+  els.ledTitle.textContent = `Emisja LED: ${col.name}`;
+  els.ledDesc.textContent = glow ? 'Dioda świeci w modelu!' : 'Zwiększ U lub dobierz przerwę w zakresie widzialnym.';
+
+  updateSpectrum(lam, glow);
+}
+
+function drawBands() {
+  const W = els.bandCanvas.width, H = els.bandCanvas.height;
+  bctx.clearRect(0, 0, W, H);
+  const gap = Math.min(150, state.eg * 27);
+  const cy = H / 2, cBot = cy - gap / 2, vTop = cy + gap / 2;
+
+  bctx.fillStyle = 'rgba(56,189,248,0.16)';
+  bctx.fillRect(36, 20, W - 72, Math.max(18, cBot - 20));
+  bctx.strokeStyle = '#38bdf8'; bctx.strokeRect(36, 20, W - 72, Math.max(18, cBot - 20));
+
+  bctx.fillStyle = 'rgba(167,139,250,0.18)';
+  bctx.fillRect(36, vTop, W - 72, Math.max(18, H - 20 - vTop));
+  bctx.strokeStyle = '#a78bfa'; bctx.strokeRect(36, vTop, W - 72, Math.max(18, H - 20 - vTop));
+
+  bctx.fillStyle = '#e2e8f0'; bctx.font = 'bold 13px system-ui';
+  bctx.fillText('PASMO PRZEWODZENIA', 48, 38);
+  bctx.fillText('PASMO WALENCYJNE', 48, H - 28);
+  if (gap > 16) {
+    bctx.textAlign = 'center';
+    bctx.fillText(`Eg = ${state.eg.toFixed(2)} eV`, W / 2, cy + 5);
+    bctx.textAlign = 'left';
+  }
+
+  if (state.type === 'semi' && state.doping === 'n') {
+    const dy = cBot + Math.min(16, gap * 0.2);
+    bctx.strokeStyle = '#22c55e'; bctx.setLineDash([6, 6]);
+    bctx.beginPath(); bctx.moveTo(44, dy); bctx.lineTo(W - 44, dy); bctx.stroke();
+    bctx.setLineDash([]);
+    bctx.fillStyle = '#86efac'; bctx.font = '12px system-ui';
+    bctx.fillText('Poziom donorowy (domieszka śladowa P — typ n)', 52, dy - 4);
+  }
+  if (state.type === 'semi' && state.doping === 'p') {
+    const ay = vTop - Math.min(16, gap * 0.2);
+    bctx.strokeStyle = '#fb7185'; bctx.setLineDash([6, 6]);
+    bctx.beginPath(); bctx.moveTo(44, ay); bctx.lineTo(W - 44, ay); bctx.stroke();
+    bctx.setLineDash([]);
+    bctx.fillStyle = '#fda4af'; bctx.font = '12px system-ui';
+    bctx.fillText('Poziom akceptorowy (domieszka śladowa Al — typ p)', 52, ay + 14);
+  }
+
+  const thermalFrac = Math.exp(-state.eg / (0.045 + state.temp / 950));
+  const dopExtra = state.doping === 'none' ? 0 : 4;
+  const excited =
+    state.type === 'metal' ? 22 :
+    state.type === 'insul' ? 1 :
+    Math.min(28, Math.max(2, Math.round(2 + thermalFrac * 42 + dopExtra + state.volt * 0.8)));
+  particles.forEach((p, i) => {
+    const isC = i < excited;
+    p.x += (1.1 + state.volt * 0.5) * (isC ? 1.5 : 0.4);
+    if (p.x > W - 42) p.x = 42;
+    const py = isC ? 46 + p.yOff * Math.max(10, cBot - 52) : vTop + 10 + p.yOff * Math.max(10, H - 34 - vTop);
+    bctx.beginPath(); bctx.arc(p.x, py, 4.5, 0, Math.PI * 2);
+    if (isC) {
+      bctx.fillStyle = '#38bdf8'; bctx.fill();
+    } else if (state.type === 'semi' && state.doping === 'p' && i % 3 === 0) {
+      bctx.strokeStyle = '#fb7185'; bctx.lineWidth = 2; bctx.stroke();
+    } else {
+      bctx.fillStyle = '#a78bfa'; bctx.fill();
+    }
+  });
+  requestAnimationFrame(drawBands);
+}
+
+function drawChart() {
+  const W = els.chartCanvas.width, H = els.chartCanvas.height;
+  const padL = 62, padR = 24, padT = 22, padB = 40;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  cctx.clearRect(0, 0, W, H);
+
+  const mode = state.chartMode;
+  const isTemp = mode === 'it' || mode === 'rt';
+  const isR = mode === 'rt';
+  const xLabel = isTemp ? 'Temperatura T [K]' : 'Napięcie U [V]';
+  const yLabel = isR ? 'Opór R [kΩ]' : 'Prąd I [mA]';
+
+  // Filtruj sensowne wartości
+  const validRows = state.rows.filter(r => !isR || (r.rNum !== null && isFinite(r.rNum)));
+  const xVals = validRows.map(r => isTemp ? r.t : r.u);
+  const yVals = validRows.map(r => isR ? r.rNum : r.i);
+
+  let xMin = isTemp ? 100 : 0;
+  let xMax = isTemp ? 600 : 5;
+  let yMin = 0;
+  let yMax = isR ? 1 : 10;
+
+  if (validRows.length) {
+    if (state.autoScale) {
+      const rawMinX = Math.min(...xVals), rawMaxX = Math.max(...xVals);
+      const spanX = rawMaxX - rawMinX;
+      if (spanX > 0) {
+        const padX = spanX * 0.08;
+        xMin = Math.max(isTemp ? 0 : 0, rawMinX - padX);
+        xMax = rawMaxX + padX;
+      } else {
+        xMin = Math.max(0, rawMinX - (isTemp ? 50 : 0.5));
+        xMax = rawMaxX + (isTemp ? 50 : 0.5);
+      }
+
+      const rawMinY = Math.min(...yVals), rawMaxY = Math.max(...yVals);
+      const spanY = rawMaxY - rawMinY;
+      if (spanY > 0) {
+        yMin = Math.max(0, rawMinY - spanY * 0.12);
+        yMax = rawMaxY + spanY * 0.14;
+      } else {
+        yMin = Math.max(0, rawMinY * 0.8);
+        yMax = rawMaxY > 0 ? rawMaxY * 1.2 : (isR ? 0.5 : 5);
+      }
+    } else {
+      yMax = Math.max(isR ? 0.5 : 5, Math.max(...yVals) * 1.15);
+    }
+  }
+
+  // Siatka
+  cctx.font = '11px system-ui';
+  const ySteps = 4;
+  for (let i = 0; i <= ySteps; i++) {
+    const val = yMin + ((yMax - yMin) * i) / ySteps;
+    const y = padT + plotH - (i / ySteps) * plotH;
+    cctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    cctx.beginPath(); cctx.moveTo(padL, y); cctx.lineTo(W - padR, y); cctx.stroke();
+    cctx.fillStyle = '#93a4cc';
+    cctx.textAlign = 'right';
+    cctx.fillText(isR ? val.toFixed(2) : val.toFixed(1), padL - 8, y + 4);
+  }
+
+  const xSteps = 5;
+  for (let i = 0; i <= xSteps; i++) {
+    const val = xMin + ((xMax - xMin) * i) / xSteps;
+    const x = padL + (i / xSteps) * plotW;
+    cctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+    cctx.beginPath(); cctx.moveTo(x, padT); cctx.lineTo(x, padT + plotH); cctx.stroke();
+    cctx.fillStyle = '#93a4cc';
+    cctx.textAlign = 'center';
+    cctx.fillText(isTemp ? Math.round(val) : val.toFixed(1), x, padT + plotH + 17);
+  }
+
+  // Osie główne
+  cctx.strokeStyle = '#475569';
+  cctx.lineWidth = 1.5;
+  cctx.beginPath();
+  cctx.moveTo(padL, padT);
+  cctx.lineTo(padL, padT + plotH);
+  cctx.lineTo(W - padR, padT + plotH);
+  cctx.stroke();
+  cctx.lineWidth = 1;
+
+  // Podpisy osi
+  cctx.fillStyle = '#e2e8f0';
+  cctx.font = 'bold 12px system-ui';
+  cctx.textAlign = 'center';
+  cctx.fillText(xLabel, padL + plotW / 2, H - 6);
+  cctx.save();
+  cctx.translate(16, padT + plotH / 2);
+  cctx.rotate(-Math.PI / 2);
+  cctx.fillText(yLabel, 0, 0);
+  cctx.restore();
+  cctx.textAlign = 'left';
+
+  if (!validRows.length) {
+    cctx.fillStyle = '#64748b';
+    cctx.font = '13px system-ui';
+    cctx.textAlign = 'center';
+    cctx.fillText('Brak zapisanych pomiarów — kliknij „➕ Zapisz pomiar”, aby zobaczyć wykres.', padL + plotW / 2, padT + plotH / 2);
+    cctx.textAlign = 'left';
+    els.chartLegend.innerHTML = '';
+    return;
+  }
+
+  // Grupowanie na serie: Skład + Domieszka
+  const groups = new Map();
+  validRows.forEach(r => {
+    const key = `${r.comp} · ${r.dop}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  });
+
+  let colorIdx = 0;
+  const legendHtml = [];
+  groups.forEach((pts, key) => {
+    const color = SERIES_COLORS[colorIdx % SERIES_COLORS.length];
+    colorIdx++;
+    legendHtml.push(`<span class="legend-item"><span class="legend-dot" style="background:${color}"></span>${key}</span>`);
+
+    const sorted = [...pts].sort((a, b) => (isTemp ? a.t - b.t : a.u - b.u));
+    cctx.strokeStyle = color;
+    cctx.lineWidth = 2;
+    cctx.beginPath();
+    sorted.forEach((r, idx) => {
+      const xVal = isTemp ? r.t : r.u;
+      const yVal = isR ? r.rNum : r.i;
+      const x = padL + ((xVal - xMin) / (xMax - xMin)) * plotW;
+      const y = padT + plotH - ((yVal - yMin) / (yMax - yMin || 1)) * plotH;
+      if (idx === 0) cctx.moveTo(x, y);
+      else cctx.lineTo(x, y);
+    });
+    cctx.stroke();
+    cctx.lineWidth = 1;
+
+    sorted.forEach(r => {
+      const xVal = isTemp ? r.t : r.u;
+      const yVal = isR ? r.rNum : r.i;
+      const x = padL + ((xVal - xMin) / (xMax - xMin)) * plotW;
+      const y = padT + plotH - ((yVal - yMin) / (yMax - yMin || 1)) * plotH;
+      cctx.beginPath(); cctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      cctx.fillStyle = color; cctx.fill();
+      cctx.strokeStyle = '#070b16'; cctx.lineWidth = 1.5; cctx.stroke();
+      cctx.lineWidth = 1;
+    });
+  });
+
+  els.chartLegend.innerHTML = legendHtml.join('');
+}
+
+function renderTable() {
+  els.tableBody.innerHTML = state.rows.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td><td>${r.comp}</td><td>${r.dop}</td><td>${r.t}</td>
+      <td>${r.eg.toFixed(2)}</td><td>${r.u.toFixed(1)}</td><td>${r.i.toFixed(1)}</td><td>${r.r}</td>
+    </tr>
+  `).join('');
+  els.rowCount.textContent = state.rows.length;
+  drawChart();
+}
+
+document.getElementById('recordBtn').addEventListener('click', () => {
+  const rNum = state.current > 0.05 ? (state.volt / state.current) : null;
+  const r = rNum !== null ? rNum.toFixed(2) : '∞';
+  state.rows.push({ comp: compLabel(), dop: dopingLabel(), t: state.temp, eg: state.eg, u: state.volt, i: state.current, r, rNum });
+  renderTable();
+  els.logBar.textContent = `➕ Zapisano pomiar #${state.rows.length}: ${compLabel()}, T=${state.temp} K, U=${state.volt.toFixed(1)} V, I=${state.current.toFixed(1)} mA.`;
+});
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const lines = ['Sklad\tDomieszka_sladowa\tT_K\tEg_eV\tU_V\tI_mA\tR_kOhm',
+    ...state.rows.map(r => `${r.comp}\t${r.dop}\t${r.t}\t${r.eg.toFixed(2)}\t${r.u.toFixed(1)}\t${r.i.toFixed(1)}\t${r.r}`)];
+  navigator.clipboard?.writeText(lines.join('\n'));
+  els.logBar.textContent = '📋 Skopiowano tabelę TSV do schowka.';
+});
+document.getElementById('clearTableBtn').addEventListener('click', () => { state.rows = []; renderTable(); });
+
+els.chartTabs.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    els.chartTabs.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.chartMode = btn.dataset.mode;
+    drawChart();
+  });
+});
+
+const zoomBtn = document.getElementById('zoomBtn');
+zoomBtn.addEventListener('click', () => {
+  state.autoScale = !state.autoScale;
+  zoomBtn.classList.toggle('active', state.autoScale);
+  zoomBtn.textContent = state.autoScale ? '🔍 Auto-skala' : '📏 Pełny zakres';
+  drawChart();
+});
+
+els.matA.addEventListener('change', e => { state.matA = e.target.value; recalc(); });
+els.matB.addEventListener('change', e => { state.matB = e.target.value; recalc(); });
+els.blend.addEventListener('input', e => { state.blend = Number(e.target.value); recalc(); });
+els.temp.addEventListener('input', e => { state.temp = Number(e.target.value); recalc(); });
+els.volt.addEventListener('input', e => { state.volt = Number(e.target.value); recalc(); });
+els.dopingGroup.querySelectorAll('.chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    els.dopingGroup.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); state.doping = btn.dataset.dop; recalc();
+  });
+});
+
+recalc();
+renderTable();
+drawBands();
+</script>
+</body>
+</html>
